@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 Jan 2027 — مريم</title>
+  <meta property="og:title" content="01 Jan 2027" />
+  <meta property="og:description" content="رسالة خاصة لمريم بمناسبة السنة الجديدة" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050508;
+      --gold: #d9b36c;
+      --gold-soft: #f2dfb3;
+      --text: #f5f2eb;
+      --muted: #b7b0a2;
+      --panel: rgba(18, 15, 12, 0.72);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(circle at 50% 18%, rgba(217, 179, 108, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 45%, #1d160e 0%, var(--bg) 72%);
+      color: var(--text);
+      font-family: "Tajawal", system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* خلفية النجوم والألعاب النارية */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      padding: 28px 18px 80px;
+    }
+
+    .ruqaa { font-family: "Aref Ruqaa", serif; }
+
+    /* زر الصوت العائم */
+    .mute-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 20;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(217, 179, 108, 0.35);
+      background: rgba(10, 10, 14, 0.75);
+      color: var(--gold);
+      font-size: 18px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    /* شاشة الرمز */
+    #lock-screen {
+      min-height: calc(100vh - 80px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .lock-title { font-size: 34px; color: var(--gold); margin-bottom: 6px; }
+    .lock-sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+    .pin-lines {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    .pin-slot {
+      width: 34px;
+      height: 40px;
+      border-bottom: 2px solid rgba(217, 179, 108, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: var(--gold-soft);
+    }
+    .shake { animation: shake 0.35s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 74px);
+      gap: 14px;
+    }
+    .key {
+      height: 74px;
+      border-radius: 50%;
+      border: 1px solid rgba(217, 179, 108, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 24px;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.2s;
+    }
+    .key:active { transform: scale(0.94); background: rgba(217, 179, 108, 0.25); }
+    .lock-msg { min-height: 22px; margin-top: 14px; color: #f0b464; font-size: 14px; }
+
+    /* المحتوى بعد فتح الرمز */
+    #main-content { display: none; }
+    #main-content.open { display: flex; flex-direction: column; gap: 36px; animation: fadeUp 0.8s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section {
+      background: var(--panel);
+      border: 1px solid rgba(217, 179, 108, 0.2);
+      border-radius: 26px;
+      padding: 28px 20px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+
+    .date-hero { font-size: 36px; letter-spacing: 2px; color: var(--gold-soft); margin-bottom: 6px; }
+    .greet-hero { font-size: 30px; color: var(--gold); margin-bottom: 10px; }
+    .muted { color: var(--muted); font-size: 14px; }
+
+    /* العداد */
+    .counter-rings {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .ring-card {
+      border: 1px solid rgba(217, 179, 108, 0.35);
+      border-radius: 20px;
+      padding: 16px 10px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .ring-val { font-size: 28px; font-weight: 700; color: var(--gold); }
+    .ring-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .counter-main {
+      grid-column: 1 / -1;
+      border-color: var(--gold);
+      background: radial-gradient(circle at center, rgba(217, 179, 108, 0.16), rgba(0, 0, 0, 0.45));
+    }
+
+    /* الرسالة */
+    .letter-box {
+      text-align: right;
+      line-height: 2.05;
+      font-size: 15.5px;
+      white-space: pre-line;
+      color: var(--text);
+      margin-top: 14px;
+    }
+
+    /* لعبة النجوم */
+    #stars-canvas {
+      width: 100%;
+      height: 290px;
+      border-radius: 18px;
+      background: rgba(4, 4, 8, 0.75);
+      border: 1px solid rgba(217, 179, 108, 0.18);
+      touch-action: none;
+      margin-top: 12px;
+    }
+    .stars-caption { margin-top: 12px; font-size: 20px; color: var(--gold-soft); min-height: 30px; }
+
+    /* مشغل القمر */
+    .vinyl-wrap {
+      width: 210px;
+      height: 210px;
+      margin: 18px auto 14px;
+      border-radius: 50%;
+      padding: 16px;
+      background: repeating-radial-gradient(circle, #2a2114 0px, #2a2114 3px, #b89146 4px, #19140c 6px);
+      box-shadow: 0 0 32px rgba(217, 179, 108, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vinyl-wrap.spinning { animation: spin 12s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .moon-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 30%, #fff4d6 0%, #d9be88 55%, #7c6438 100%);
+      box-shadow: inset -14px -10px 24px rgba(0, 0, 0, 0.45);
+    }
+    .play-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      background: var(--gold);
+      color: #141009;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    input[type="range"] { flex: 1; accent-color: var(--gold); }
+  </style>
+</head>
+<body>
+  <button class="mute-btn" id="mute-btn" title="كتم/تشغيل">🔊</button>
+  <canvas id="bg-canvas"></canvas>
+
+  <main class="app">
+    <!-- 1. شاشة الرمز -->
+    <section id="lock-screen">
+      <h1 class="lock-title ruqaa">اكتب الرمز</h1>
+      <p class="lock-sub">اليوم اللي بدينا فيه</p>
+      <div class="pin-lines" id="pin-lines"></div>
+      <div class="keypad" id="keypad"></div>
+      <p class="lock-msg" id="lock-msg"></p>
+    </section>
+
+    <!-- 2. المحتوى الكامل -->
+    <div id="main-content">
+      <!-- التهنئة والعدّاد -->
+      <section class="section">
+        <div class="date-hero" id="hero-date">01 Jan 2027</div>
+        <h1 class="greet-hero ruqaa" id="hero-greet">كل عام وأنتِ بخير يا مريم</h1>
+        <p class="muted" id="counter-mode-label">بدايتنا سوا — 1/1/2027</p>
+        <div class="counter-rings" id="counter-rings"></div>
+      </section>
+
+      <!-- الرسالة -->
+      <section class="section">
+        <h2 class="ruqaa" style="color:var(--gold); font-size:28px;">رسالتي لك</h2>
+        <div class="letter-box" id="letter-box"></div>
+      </section>
+
+      <!-- لعبة النجوم -->
+      <section class="section">
+        <h2 class="ruqaa" style="color:var(--gold); font-size:28px;">تدري؟</h2>
+        <p class="muted" id="stars-hint">المس النجوم بالترتيب لإضاءة القلب</p>
+        <canvas id="stars-canvas" width="380" height="290"></canvas>
+        <div class="stars-caption ruqaa" id="stars-caption"></div>
+      </section>
+
+      <!-- مشغل القمر -->
+      <section class="section">
+        <h2 class="ruqaa" style="color:var(--gold); font-size:28px;">أغنية لك</h2>
+        <p class="muted">قد السما وقد النجوم</p>
+        <div class="vinyl-wrap" id="vinyl">
+          <div class="moon-core"></div>
+        </div>
+        <audio id="audio" preload="metadata">
+          <!-- ضع رابط ملف الصوت (MP3) هنا -->
+        </audio>
+        <button class="play-btn" id="play-btn">▶</button>
+        <div class="progress-row">
+          <span id="cur-time">0:00</span>
+          <input type="range" id="seek" min="0" max="100" value="0" />
+          <span id="dur-time">0:26</span>
+        </div>
+        <p class="muted" style="margin-top:10px; font-size:12px;">شغّلها والقمر يدور لك</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const CONFIG = {
+      passcode: "1574",
+      targetDate: "2027-01-01T00:00:00",
+      recipientName: "مريم",
+      letter: `حبيبتي مريم، أتمنى لكِ عام جديد سعيد حافل بالإنجازات والمسرات، وأتمنى ما تمر عليكِ الأيام السيئة من السنة الماضية.
+كان أتمنى لنا سنة خفيفة علينا أنا وأنتِ مليانة بكل شيء لطيف.
+
+وأغلى أتمنى أتمنى من كل قلبي أتمنى؛ أن تكون باقي السنين الجاية أحنا فيها مع بعض ونحتفل بكل يوم يمر وأحنا مبسوطين وعايشين.
+
+ماعرف كان إيش أقول وبأيش راح أنهي كلامي بس والله مبسوطة جدًا إني معاكِ وأن لي بقلبك مكان وأحبك دائمًا ياحبيبي.
+
+أعهد كل بداية سنة ونهايتها كل سنين عمري الباقية راح أحبك فيها دائمًا
+ومارح ينتهي إلا لمن أنتهي.
+
+و بالنسبة لي ؟ أصلاً بتكون كل أيامي و سنواني سعيدييية و انتِ حبيبي وابو منين 🤍✨.`
+    };
+
+    document.getElementById("hero-greet").textContent = `كل عام وأنتِ بخير يا ${CONFIG.recipientName}`;
+    document.getElementById("letter-box").textContent = CONFIG.letter;
+
+    // ====== خلفية النجوم والألعاب النارية ======
+    const bgCanvas = document.getElementById("bg-canvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    let sparks = [];
+    let starsBg = [];
+
+    function resizeBg() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      starsBg = Array.from({ length: 90 }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        a: Math.random()
+      }));
+    }
+    resizeBg();
+    window.addEventListener("resize", resizeBg);
+
+    function spawnFirework(x = bgCanvas.width * 0.5, y = bgCanvas.height * 0.28) {
+      for (let i = 0; i < 65; i++) {
+        const ang = (Math.PI * 2 * i) / 65 + Math.random() * 0.1;
+        const spd = Math.random() * 4.5 + 1.5;
+        sparks.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          decay: Math.random() * 0.018 + 0.012
+        });
+      }
+    }
+
+    function loopBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      starsBg.forEach(s => {
+        s.a += 0.015;
+        bgCtx.fillStyle = `rgba(242, 223, 179, ${0.25 + 0.55 * Math.abs(Math.sin(s.a))})`;
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      });
+
+      sparks = sparks.filter(p => p.life > 0);
+      sparks.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.vx *= 0.985;
+        p.life -= p.decay;
+        bgCtx.fillStyle = `rgba(235, 198, 122, ${p.life})`;
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+        bgCtx.fill();
+      });
+      requestAnimationFrame(loopBg);
+    }
+    loopBg();
+
+    // ====== شاشة الرمز ======
+    let pin = "";
+    const pinLines = document.getElementById("pin-lines");
+    const keypad = document.getElementById("keypad");
+    const lockMsg = document.getElementById("lock-msg");
+
+    function renderPin() {
+      pinLines.innerHTML = Array.from({ length: CONFIG.passcode.length }, (_, i) =>
+        `<div class="pin-slot">${pin[i] ? "•" : ""}</div>`
+      ).join("");
+    }
+
+    ["1","2","3","4","5","6","7","8","9","C","0","⌫"].forEach(k => {
+      const btn = document.createElement("button");
+      btn.className = "key";
+      btn.textContent = k;
+      btn.onclick = () => {
+        if (k === "C") pin = "";
+        else if (k === "⌫") pin = pin.slice(0, -1);
+        else if (pin.length < CONFIG.passcode.length) pin += k;
+        renderPin();
+
+        if (pin.length === CONFIG.passcode.length) {
+          if (pin === CONFIG.passcode) {
+            lockMsg.textContent = "";
+            document.getElementById("lock-screen").style.display = "none";
+            document.getElementById("main-content").classList.add("open");
+            spawnFirework();
+            setTimeout(() => spawnFirework(bgCanvas.width * 0.28, bgCanvas.height * 0.35), 450);
+            setTimeout(() => spawnFirework(bgCanvas.width * 0.72, bgCanvas.height * 0.32), 900);
+            drawHeartStars();
+          } else {
+            lockMsg.textContent = "الرمز غير صحيح";
+            pinLines.classList.add("shake");
+            setTimeout(() => {
+              pinLines.classList.remove("shake");
+              pin = "";
+              renderPin();
+            }, 400);
+          }
+        }
+      };
+      keypad.appendChild(btn);
+    });
+    renderPin();
+
+    // ====== العدّاد (تنازلي قبل 1/1/2027 وتصاعدي بعده) ======
+    const targetMs = new Date(CONFIG.targetDate).getTime();
+    const ringsEl = document.getElementById("counter-rings");
+    const modeLabel = document.getElementById("counter-mode-label");
+
+    function updateCounter() {
+      const now = Date.now();
+      const isFuture = now < targetMs;
+      const diff = Math.abs(targetMs - now);
+
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff / 3600000) % 24);
+      const mins = Math.floor((diff / 60000) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      modeLabel.textContent = isFuture
+        ? "العد التنازلي لبدايتنا — 1/1/2027"
+        : "بدايتنا سوا — 1/1/2027";
+
+      ringsEl.innerHTML = `
+        <div class="ring-card counter-main">
+          <div class="ring-val">${days}</div>
+          <div class="ring-lbl">${isFuture ? "يوم متبقي" : "يوم"}</div>
+        </div>
+        <div class="ring-card"><div class="ring-val">${hours}</div><div class="ring-lbl">ساعة</div></div>
+        <div class="ring-card"><div class="ring-val">${mins}</div><div class="ring-lbl">دقيقة</div></div>
+        <div class="ring-card"><div class="ring-val">${secs}</div><div class="ring-lbl">ثانية</div></div>
+      `;
+    }
+    updateCounter();
+    setInterval(updateCounter, 1000);
+
+    // ====== لعبة النجوم (قلب) ======
+    const sCanvas = document.getElementById("stars-canvas");
+    const sCtx = sCanvas.getContext("2d");
+    const sCap = document.getElementById("stars-caption");
+    const sHint = document.getElementById("stars-hint");
+
+    const heartPts = [
+      [190, 82], [140, 44], [82, 74], [74, 134], [116, 192],
+      [190, 254], [264, 192], [306, 134], [298, 74], [240, 44]
+    ];
+    let litCount = 0;
+
+    function drawHeartStars() {
+      sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+
+      if (litCount > 1) {
+        sCtx.strokeStyle = "#d9b36c";
+        sCtx.lineWidth = 2.4;
+        sCtx.beginPath();
+        heartPts.slice(0, litCount).forEach(([x, y], i) => i ? sCtx.lineTo(x, y) : sCtx.moveTo(x, y));
+        if (litCount === heartPts.length) {
+          sCtx.closePath();
+          sCtx.fillStyle = "rgba(217, 179, 108, 0.14)";
+          sCtx.fill();
+        }
+        sCtx.stroke();
+      }
+
+      heartPts.forEach(([x, y], i) => {
+        const active = i < litCount;
+        const next = i === litCount && litCount < heartPts.length;
+        sCtx.fillStyle = active ? "#fff0c4" : next ? "#d9b36c" : "rgba(217, 179, 108, 0.35)";
+        sCtx.beginPath();
+        sCtx.arc(x, y, active ? 7.5 : next ? 8.5 : 5, 0, Math.PI * 2);
+        sCtx.fill();
+      });
+
+      if (litCount === heartPts.length) {
+        sHint.textContent = "المس أي نجمة وترجع لك كلمتها";
+        sCap.textContent = "تدري إني أحبك؟";
+      } else {
+        sCap.textContent = "أحب أشوفك دائمًا مبسوط وكل الفرح فيك";
+      }
+    }
+
+    sCanvas.addEventListener("pointerdown", (e) => {
+      const r = sCanvas.getBoundingClientRect();
+      const x = (e.clientX - r.left) * (sCanvas.width / r.width);
+      const y = (e.clientY - r.top) * (sCanvas.height / r.height);
+
+      if (litCount < heartPts.length) {
+        const [tx, ty] = heartPts[litCount];
+        if (Math.hypot(x - tx, y - ty) < 42) {
+          litCount++;
+          drawHeartStars();
+        }
+      } else {
+        const hit = heartPts.some(([tx, ty]) => Math.hypot(x - tx, y - ty) < 34);
+        if (hit) {
+          sCap.textContent = "تدري إني أحبك؟ 🤍";
+          spawnFirework(r.left + x * (r.width / sCanvas.width), r.top + y * (r.height / sCanvas.height));
+        }
+      }
+    });
+
+    // ====== مشغل الصوت ======
+    const audio = document.getElementById("audio");
+    const playBtn = document.getElementById("play-btn");
+    const vinyl = document.getElementById("vinyl");
+    const seek = document.getElementById("seek");
+    const curTime = document.getElementById("cur-time");
+    const durTime = document.getElementById("dur-time");
+    const muteBtn = document.getElementById("mute-btn");
+    let fakePlaying = false;
+    let fakeSec = 0;
+
+    const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+    playBtn.onclick = () => {
+      if (audio.src) {
+        if (audio.paused) { audio.play(); playBtn.textContent = "❚❚"; vinyl.classList.add("spinning"); }
+        else { audio.pause(); playBtn.textContent = "▶"; vinyl.classList.remove("spinning"); }
+      } else {
+        fakePlaying = !fakePlaying;
+        playBtn.textContent = fakePlaying ? "❚❚" : "▶";
+        vinyl.classList.toggle("spinning", fakePlaying);
+      }
+    };
+
+    setInterval(() => {
+      if (!audio.src && fakePlaying) {
+        fakeSec = (fakeSec + 1) % 27;
+        curTime.textContent = fmt(fakeSec);
+        durTime.textContent = "0:26";
+        seek.value = (fakeSec / 26) * 100;
+      } else if (audio.src && !audio.paused) {
+        curTime.textContent = fmt(audio.currentTime);
+        if (audio.duration) {
+          durTime.textContent = fmt(audio.duration);
+          seek.value = (audio.currentTime / audio.duration) * 100;
+        }
+      }
+    }, 1000);
+
+    muteBtn.onclick = () => {
+      audio.muted = !audio.muted;
+      muteBtn.textContent = audio.muted ? "🔇" : "🔊";
+    };
+  </script>
+</body>
+</html>
