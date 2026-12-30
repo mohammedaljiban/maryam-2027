@@ -293,6 +293,7 @@
   <script>
     const CONFIG = {
       passcode: "1574",
+      previewPasscode: "8281",
       targetDate: "2027-01-01T00:00:00",
       recipientName: "مريم",
       letter: `حبيبتي مريم، مع بداية سنة جديدة، حبيت تكونين اول شخص اقول له كل عام وانتي اجمل اقداري، وكل عام وانتي الشي الحلو اللي احمد ربي عليه في كل يوم.
@@ -395,7 +396,8 @@
         renderPin();
 
         if (pin.length === CONFIG.passcode.length) {
-          if (pin === CONFIG.passcode) {
+          if (pin === CONFIG.passcode || pin === CONFIG.previewPasscode) {
+            bypassCountdown = (pin === CONFIG.previewPasscode);
             lockMsg.textContent = "";
             document.getElementById("lock-screen").style.display = "none";
             document.getElementById("main-content").classList.add("open");
@@ -424,6 +426,7 @@
     const lockedNotice = document.getElementById("locked-notice");
     const afterCountdownEl = document.getElementById("after-countdown");
     let hasUnlockedOnce = false;
+    let bypassCountdown = false;
 
     function updateCounter() {
       const now = Date.now();
@@ -449,7 +452,8 @@
         <div class="ring-card"><div class="ring-val">${secs}</div><div class="ring-lbl">ثانية</div></div>
       `;
 
-      if (isFuture) {
+      const canViewAll = !isFuture || bypassCountdown;
+      if (!canViewAll) {
         afterCountdownEl.classList.remove("unlocked");
         lockedNotice.style.display = "block";
       } else {
@@ -507,7 +511,7 @@
     }
 
     sCanvas.addEventListener("pointerdown", (e) => {
-      if (Date.now() < targetMs) return;
+      if (Date.now() < targetMs && !bypassCountdown) return;
       const r = sCanvas.getBoundingClientRect();
       const x = (e.clientX - r.left) * (sCanvas.width / r.width);
       const y = (e.clientY - r.top) * (sCanvas.height / r.height);
