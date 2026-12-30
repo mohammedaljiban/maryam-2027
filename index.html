@@ -33,7 +33,6 @@
       overflow-x: hidden;
     }
 
-    /* خلفية النجوم والألعاب النارية */
     #bg-canvas {
       position: fixed;
       inset: 0;
@@ -53,7 +52,6 @@
 
     .ruqaa { font-family: "Aref Ruqaa", serif; }
 
-    /* زر الصوت العائم */
     .mute-btn {
       position: fixed;
       top: 16px;
@@ -70,7 +68,6 @@
       backdrop-filter: blur(8px);
     }
 
-    /* شاشة الرمز */
     #lock-screen {
       min-height: calc(100vh - 80px);
       display: flex;
@@ -82,11 +79,7 @@
     .lock-title { font-size: 34px; color: var(--gold); margin-bottom: 6px; }
     .lock-sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
 
-    .pin-lines {
-      display: flex;
-      gap: 14px;
-      margin-bottom: 26px;
-    }
+    .pin-lines { display: flex; gap: 14px; margin-bottom: 26px; }
     .pin-slot {
       width: 34px;
       height: 40px;
@@ -104,11 +97,7 @@
       75% { transform: translateX(8px); }
     }
 
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 74px);
-      gap: 14px;
-    }
+    .keypad { display: grid; grid-template-columns: repeat(3, 74px); gap: 14px; }
     .key {
       height: 74px;
       border-radius: 50%;
@@ -122,7 +111,6 @@
     .key:active { transform: scale(0.94); background: rgba(217, 179, 108, 0.25); }
     .lock-msg { min-height: 22px; margin-top: 14px; color: #f0b464; font-size: 14px; }
 
-    /* المحتوى بعد فتح الرمز */
     #main-content { display: none; }
     #main-content.open { display: flex; flex-direction: column; gap: 36px; animation: fadeUp 0.8s ease; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
@@ -140,7 +128,6 @@
     .greet-hero { font-size: 30px; color: var(--gold); margin-bottom: 10px; }
     .muted { color: var(--muted); font-size: 14px; }
 
-    /* العداد */
     .counter-rings {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -161,7 +148,27 @@
       background: radial-gradient(circle at center, rgba(217, 179, 108, 0.16), rgba(0, 0, 0, 0.45));
     }
 
-    /* الرسالة */
+    .locked-notice {
+      margin-top: 18px;
+      padding: 16px 14px;
+      border-radius: 18px;
+      border: 1px dashed rgba(217, 179, 108, 0.35);
+      color: var(--gold-soft);
+      font-size: 14px;
+      line-height: 1.8;
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    #after-countdown {
+      display: none;
+      flex-direction: column;
+      gap: 36px;
+    }
+    #after-countdown.unlocked {
+      display: flex;
+      animation: fadeUp 0.8s ease;
+    }
+
     .letter-box {
       text-align: right;
       line-height: 2.05;
@@ -171,7 +178,6 @@
       margin-top: 14px;
     }
 
-    /* لعبة النجوم */
     #stars-canvas {
       width: 100%;
       height: 290px;
@@ -183,7 +189,6 @@
     }
     .stars-caption { margin-top: 12px; font-size: 20px; color: var(--gold-soft); min-height: 30px; }
 
-    /* مشغل القمر */
     .vinyl-wrap {
       width: 210px;
       height: 210px;
@@ -202,8 +207,7 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background:
-        radial-gradient(circle at 30% 30%, #fff4d6 0%, #d9be88 55%, #7c6438 100%);
+      background: radial-gradient(circle at 30% 30%, #fff4d6 0%, #d9be88 55%, #7c6438 100%);
       box-shadow: inset -14px -10px 24px rgba(0, 0, 0, 0.45);
     }
     .play-btn {
@@ -227,6 +231,7 @@
       color: var(--muted);
     }
     input[type="range"] { flex: 1; accent-color: var(--gold); }
+    .audio-note { margin-top: 8px; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -234,57 +239,54 @@
   <canvas id="bg-canvas"></canvas>
 
   <main class="app">
-    <!-- 1. شاشة الرمز -->
     <section id="lock-screen">
       <h1 class="lock-title ruqaa">اكتب الرمز</h1>
-      <p class="lock-sub">اليوم اللي بدينا فيه</p>
+      <p class="lock-sub"></p>
       <div class="pin-lines" id="pin-lines"></div>
       <div class="keypad" id="keypad"></div>
       <p class="lock-msg" id="lock-msg"></p>
     </section>
 
-    <!-- 2. المحتوى الكامل -->
     <div id="main-content">
-      <!-- التهنئة والعدّاد -->
       <section class="section">
         <div class="date-hero" id="hero-date">01 Jan 2027</div>
         <h1 class="greet-hero ruqaa" id="hero-greet">كل عام وأنتِ بخير يا مريم</h1>
-        <p class="muted" id="counter-mode-label">بدايتنا سوا — 1/1/2027</p>
+        <p class="muted" id="counter-mode-label">العد التنازلي لبدايتنا — 1/1/2027</p>
         <div class="counter-rings" id="counter-rings"></div>
-      </section>
-
-      <!-- الرسالة -->
-      <section class="section">
-        <h2 class="ruqaa" style="color:var(--gold); font-size:28px;">رسالتي لك</h2>
-        <div class="letter-box" id="letter-box"></div>
-      </section>
-
-      <!-- لعبة النجوم -->
-      <section class="section">
-        <h2 class="ruqaa" style="color:var(--gold); font-size:28px;">تدري؟</h2>
-        <p class="muted" id="stars-hint">المس النجوم بالترتيب لإضاءة القلب</p>
-        <canvas id="stars-canvas" width="380" height="290"></canvas>
-        <div class="stars-caption ruqaa" id="stars-caption"></div>
-      </section>
-
-      <!-- مشغل القمر -->
-      <section class="section">
-        <h2 class="ruqaa" style="color:var(--gold); font-size:28px;">أغنية لك</h2>
-        <p class="muted">قد السما وقد النجوم</p>
-        <div class="vinyl-wrap" id="vinyl">
-          <div class="moon-core"></div>
+        <div class="locked-notice" id="locked-notice">
+          الرسالة والنجوم والأغنية مقفلة حالياً، وتُفتح تلقائياً أول ما ينتهي العد التنازلي في 1/1/2027.
         </div>
-        <audio id="audio" preload="metadata">
-          <!-- ضع رابط ملف الصوت (MP3) هنا -->
-        </audio>
-        <button class="play-btn" id="play-btn">▶</button>
-        <div class="progress-row">
-          <span id="cur-time">0:00</span>
-          <input type="range" id="seek" min="0" max="100" value="0" />
-          <span id="dur-time">0:26</span>
-        </div>
-        <p class="muted" style="margin-top:10px; font-size:12px;">شغّلها والقمر يدور لك</p>
       </section>
+
+      <div id="after-countdown">
+        <section class="section">
+          <h2 class="ruqaa" style="color:var(--gold); font-size:28px;">رسالتي لك يا مريم ❤️</h2>
+          <div class="letter-box" id="letter-box"></div>
+        </section>
+
+        <section class="section">
+          <h2 class="ruqaa" style="color:var(--gold); font-size:28px;">تدري؟</h2>
+          <p class="muted" id="stars-hint">المس النجوم بالترتيب لإضاءة القلب</p>
+          <canvas id="stars-canvas" width="380" height="290"></canvas>
+          <div class="stars-caption ruqaa" id="stars-caption"></div>
+        </section>
+
+        <section class="section">
+          <h2 class="ruqaa" style="color:var(--gold); font-size:28px;">أغنية لك</h2>
+          <p class="muted">معزوفة هادئة — قد السما وقد النجوم</p>
+          <div class="vinyl-wrap" id="vinyl">
+            <div class="moon-core"></div>
+          </div>
+          <audio id="audio" src="song.mp3" preload="metadata"></audio>
+          <button class="play-btn" id="play-btn">▶</button>
+          <div class="progress-row">
+            <span id="cur-time">0:00</span>
+            <input type="range" id="seek" min="0" max="100" value="0" />
+            <span id="dur-time">0:26</span>
+          </div>
+          <p class="audio-note" id="audio-note">يعمل تلقائيًا (معزوفة بديلة حتى ترفع song.mp3)</p>
+        </section>
+      </div>
     </div>
   </main>
 
@@ -293,23 +295,26 @@
       passcode: "1574",
       targetDate: "2027-01-01T00:00:00",
       recipientName: "مريم",
-      letter: `حبيبتي مريم، أتمنى لكِ عام جديد سعيد حافل بالإنجازات والمسرات، وأتمنى ما تمر عليكِ الأيام السيئة من السنة الماضية.
-كان أتمنى لنا سنة خفيفة علينا أنا وأنتِ مليانة بكل شيء لطيف.
+      letter: `حبيبتي مريم، مع بداية سنة جديدة، حبيت تكونين اول شخص اقول له كل عام وانتي اجمل اقداري، وكل عام وانتي الشي الحلو اللي احمد ربي عليه في كل يوم.
 
-وأغلى أتمنى أتمنى من كل قلبي أتمنى؛ أن تكون باقي السنين الجاية أحنا فيها مع بعض ونحتفل بكل يوم يمر وأحنا مبسوطين وعايشين.
+ما ادري وش مخبية لنا هالسنة، لكن كل اللي اتمناه انها تكون سنة مليانة فرح وضحكات وراحة بال، وان ربي يكتب لنا فيها ايام حلوة اكثر من كل اللي عشناها، ويبعد عنا كل حزن وتعب.
 
-ماعرف كان إيش أقول وبأيش راح أنهي كلامي بس والله مبسوطة جدًا إني معاكِ وأن لي بقلبك مكان وأحبك دائمًا ياحبيبي.
+مريم، وجودك في حياتي مو مجرد صدفة حلوة، انتي من اجمل الاشياء اللي صارت لي، ومن الناس اللي خلت للحياة طعم ثاني. احب تفاصيلك، سوالفك، ضحكتك، وحتى ابسط اللحظات اللي تجمعني فيك.
 
-أعهد كل بداية سنة ونهايتها كل سنين عمري الباقية راح أحبك فيها دائمًا
-ومارح ينتهي إلا لمن أنتهي.
+اتمنى هالسنة نعيش فيها ذكريات ما ننساها، نضحك كثير، نسافر ونكتشف اماكن جديدة، ونحقق اشياء كنا نحلم فيها، والاهم من كل هذا اننا نكون مع بعض في كل خطوة.
 
-و بالنسبة لي ؟ أصلاً بتكون كل أيامي و سنواني سعيدييية و انتِ حبيبي وابو منين 🤍✨.`
+ما ابي من السنة الجديدة وعود كبيرة، ابي بس انتي تكونين بخير، وقريبة مني، ونكون لبعض في الايام الحلوة والصعبة. ابي كل سنة تمر علينا نكون اقرب لبعض واكثر حب وتفاهم.
+
+واذا كان لي امنية مع بداية 2027، فهي اني اشوفك سعيدة دايما، وان اكون سبب في ابتسامتك مثل ما انتي سبب في اشياء حلوة كثير بقلبي.
+
+كل عام وانتي حبيبتي، وكل عام وانتي اجمل بداياتي، واجمل تفاصيل ايامي، واجمل انسانة اختارها قلبي.
+
+احبك يا مريم، واتمنى تكون كل سنوات عمري الجاية وانتي فيها. ❤️✨`
     };
 
     document.getElementById("hero-greet").textContent = `كل عام وأنتِ بخير يا ${CONFIG.recipientName}`;
     document.getElementById("letter-box").textContent = CONFIG.letter;
 
-    // ====== خلفية النجوم والألعاب النارية ======
     const bgCanvas = document.getElementById("bg-canvas");
     const bgCtx = bgCanvas.getContext("2d");
     let sparks = [];
@@ -368,7 +373,6 @@
     }
     loopBg();
 
-    // ====== شاشة الرمز ======
     let pin = "";
     const pinLines = document.getElementById("pin-lines");
     const keypad = document.getElementById("keypad");
@@ -398,7 +402,7 @@
             spawnFirework();
             setTimeout(() => spawnFirework(bgCanvas.width * 0.28, bgCanvas.height * 0.35), 450);
             setTimeout(() => spawnFirework(bgCanvas.width * 0.72, bgCanvas.height * 0.32), 900);
-            drawHeartStars();
+            updateCounter();
           } else {
             lockMsg.textContent = "الرمز غير صحيح";
             pinLines.classList.add("shake");
@@ -414,10 +418,12 @@
     });
     renderPin();
 
-    // ====== العدّاد (تنازلي قبل 1/1/2027 وتصاعدي بعده) ======
     const targetMs = new Date(CONFIG.targetDate).getTime();
     const ringsEl = document.getElementById("counter-rings");
     const modeLabel = document.getElementById("counter-mode-label");
+    const lockedNotice = document.getElementById("locked-notice");
+    const afterCountdownEl = document.getElementById("after-countdown");
+    let hasUnlockedOnce = false;
 
     function updateCounter() {
       const now = Date.now();
@@ -442,11 +448,23 @@
         <div class="ring-card"><div class="ring-val">${mins}</div><div class="ring-lbl">دقيقة</div></div>
         <div class="ring-card"><div class="ring-val">${secs}</div><div class="ring-lbl">ثانية</div></div>
       `;
+
+      if (isFuture) {
+        afterCountdownEl.classList.remove("unlocked");
+        lockedNotice.style.display = "block";
+      } else {
+        lockedNotice.style.display = "none";
+        afterCountdownEl.classList.add("unlocked");
+        if (!hasUnlockedOnce) {
+          hasUnlockedOnce = true;
+          drawHeartStars();
+          spawnFirework();
+        }
+      }
     }
     updateCounter();
     setInterval(updateCounter, 1000);
 
-    // ====== لعبة النجوم (قلب) ======
     const sCanvas = document.getElementById("stars-canvas");
     const sCtx = sCanvas.getContext("2d");
     const sCap = document.getElementById("stars-caption");
@@ -460,7 +478,6 @@
 
     function drawHeartStars() {
       sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
-
       if (litCount > 1) {
         sCtx.strokeStyle = "#d9b36c";
         sCtx.lineWidth = 2.4;
@@ -473,7 +490,6 @@
         }
         sCtx.stroke();
       }
-
       heartPts.forEach(([x, y], i) => {
         const active = i < litCount;
         const next = i === litCount && litCount < heartPts.length;
@@ -482,7 +498,6 @@
         sCtx.arc(x, y, active ? 7.5 : next ? 8.5 : 5, 0, Math.PI * 2);
         sCtx.fill();
       });
-
       if (litCount === heartPts.length) {
         sHint.textContent = "المس أي نجمة وترجع لك كلمتها";
         sCap.textContent = "تدري إني أحبك؟";
@@ -492,10 +507,10 @@
     }
 
     sCanvas.addEventListener("pointerdown", (e) => {
+      if (Date.now() < targetMs) return;
       const r = sCanvas.getBoundingClientRect();
       const x = (e.clientX - r.left) * (sCanvas.width / r.width);
       const y = (e.clientY - r.top) * (sCanvas.height / r.height);
-
       if (litCount < heartPts.length) {
         const [tx, ty] = heartPts[litCount];
         if (Math.hypot(x - tx, y - ty) < 42) {
@@ -511,7 +526,6 @@
       }
     });
 
-    // ====== مشغل الصوت ======
     const audio = document.getElementById("audio");
     const playBtn = document.getElementById("play-btn");
     const vinyl = document.getElementById("vinyl");
@@ -519,40 +533,122 @@
     const curTime = document.getElementById("cur-time");
     const durTime = document.getElementById("dur-time");
     const muteBtn = document.getElementById("mute-btn");
-    let fakePlaying = false;
-    let fakeSec = 0;
+    const audioNote = document.getElementById("audio-note");
+
+    let useFallbackSynth = false;
+    let synthPlaying = false;
+    let synthSec = 0;
+    let synthTimer = null;
+    let audioCtx = null;
+    let masterGain = null;
 
     const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-    playBtn.onclick = () => {
-      if (audio.src) {
-        if (audio.paused) { audio.play(); playBtn.textContent = "❚❚"; vinyl.classList.add("spinning"); }
-        else { audio.pause(); playBtn.textContent = "▶"; vinyl.classList.remove("spinning"); }
-      } else {
-        fakePlaying = !fakePlaying;
-        playBtn.textContent = fakePlaying ? "❚❚" : "▶";
-        vinyl.classList.toggle("spinning", fakePlaying);
+    function playSoftChord(freqs, dur = 2.6) {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.14;
+        masterGain.connect(audioCtx.destination);
       }
-    };
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      freqs.forEach(f => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.28, now + 0.45);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.05);
+      });
+    }
 
-    setInterval(() => {
-      if (!audio.src && fakePlaying) {
-        fakeSec = (fakeSec + 1) % 27;
-        curTime.textContent = fmt(fakeSec);
+    const chords = [
+      [261.63, 329.63, 392.00],
+      [220.00, 261.63, 329.63],
+      [174.61, 220.00, 261.63],
+      [196.00, 246.94, 392.00]
+    ];
+
+    function startFallbackSynth() {
+      synthPlaying = true;
+      playBtn.textContent = "❚❚";
+      vinyl.classList.add("spinning");
+      audioNote.textContent = "يعمل بمعزوفة هادئة بديلة (ارفع song.mp3 لتشغيل أغنيتك)";
+      playSoftChord(chords[synthSec % chords.length], 2.8);
+      synthTimer = setInterval(() => {
+        synthSec = (synthSec + 1) % 27;
+        if (synthSec % 3 === 0) {
+          playSoftChord(chords[Math.floor(synthSec / 3) % chords.length], 2.8);
+        }
+        curTime.textContent = fmt(synthSec);
         durTime.textContent = "0:26";
-        seek.value = (fakeSec / 26) * 100;
-      } else if (audio.src && !audio.paused) {
-        curTime.textContent = fmt(audio.currentTime);
-        if (audio.duration) {
-          durTime.textContent = fmt(audio.duration);
-          seek.value = (audio.currentTime / audio.duration) * 100;
+        seek.value = (synthSec / 26) * 100;
+      }, 1000);
+    }
+
+    function stopFallbackSynth() {
+      synthPlaying = false;
+      clearInterval(synthTimer);
+      playBtn.textContent = "▶";
+      vinyl.classList.remove("spinning");
+    }
+
+    audio.addEventListener("error", () => {
+      useFallbackSynth = true;
+    });
+
+    playBtn.onclick = async () => {
+      if (!useFallbackSynth) {
+        try {
+          if (audio.paused) {
+            await audio.play();
+            playBtn.textContent = "❚❚";
+            vinyl.classList.add("spinning");
+            audioNote.textContent = "يشغّل song.mp3";
+          } else {
+            audio.pause();
+            playBtn.textContent = "▶";
+            vinyl.classList.remove("spinning");
+          }
+          return;
+        } catch (_) {
+          useFallbackSynth = true;
         }
       }
-    }, 1000);
+      if (synthPlaying) stopFallbackSynth();
+      else startFallbackSynth();
+    };
+
+    audio.addEventListener("timeupdate", () => {
+      if (!audio.duration) return;
+      curTime.textContent = fmt(audio.currentTime);
+      durTime.textContent = fmt(audio.duration);
+      seek.value = (audio.currentTime / audio.duration) * 100;
+    });
+
+    seek.addEventListener("input", () => {
+      if (!useFallbackSynth && audio.duration) {
+        audio.currentTime = (seek.value / 100) * audio.duration;
+      } else {
+        synthSec = Math.round((seek.value / 100) * 26);
+        curTime.textContent = fmt(synthSec);
+      }
+    });
 
     muteBtn.onclick = () => {
-      audio.muted = !audio.muted;
-      muteBtn.textContent = audio.muted ? "🔇" : "🔊";
+      const nextMuted = !audio.muted;
+      audio.muted = nextMuted;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(nextMuted ? 0 : 0.14, audioCtx.currentTime, 0.05);
+      }
+      muteBtn.textContent = nextMuted ? "🔇" : "🔊";
     };
   </script>
 </body>
