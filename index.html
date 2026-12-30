@@ -356,16 +356,16 @@
             <div class="moon-core"></div>
           </div>
           <div id="yt-player-wrap" style="position:relative;width:100%;height:190px;border-radius:18px;overflow:hidden;margin:12px 0;border:1px solid rgba(217,179,108,0.25);background:#000;">
-            <iframe id="yt-frame" src="https://www.youtube.com/embed/JS23-wDn3lo?autoplay=1&mute=1&enablejsapi=1&rel=0" title="الأغنية" allow="autoplay; encrypted-media" allowfullscreen style="width:100%;height:100%;border:0;"></iframe>
+            <iframe id="yt-frame" data-src="https://www.youtube.com/embed/JS23-wDn3lo?autoplay=1&mute=0&enablejsapi=1&rel=0" src="about:blank" title="الأغنية" allow="autoplay; encrypted-media" allowfullscreen style="width:100%;height:100%;border:0;"></iframe>
           </div>
-          <audio id="audio" src="song.mp3" autoplay muted preload="metadata"></audio>
+          <audio id="audio" src="song.mp3" preload="metadata"></audio>
           <button class="play-btn" id="play-btn">▶</button>
           <div class="progress-row">
             <span id="cur-time">0:00</span>
             <input type="range" id="seek" min="0" max="100" value="0" />
             <span id="dur-time">0:26</span>
           </div>
-          <p class="audio-note" id="audio-note">تشغيل تلقائي مرتبط بيوتيوب: https://youtu.be/JS23-wDn3lo (مع محاولة فك الكتم تلقائياً بعد إدخال الرمز)</p>
+          <p class="audio-note" id="audio-note">يبدأ التشغيل تلقائياً بعد انتهاء العد التنازلي (أو بالرمز الثاني 8191) — https://youtu.be/JS23-wDn3lo</p>
         </section>
 
         <section class="section">
@@ -505,14 +505,6 @@
         else if (pin.length < CONFIG.passcode.length) pin += k;
         renderPin();
 
-        // محاولة تشغيل الصوت تلقائياً مع أول تفاعل للمستخدم (لتجاوز حظر المتصفح)
-        try {
-          if (!useFallbackSynth && audio.paused) {
-            audio.muted = false;
-            audio.play().catch(() => {});
-          }
-        } catch (_) {}
-
         if (pin.length === CONFIG.passcode.length) {
           if (pin === CONFIG.passcode || pin === CONFIG.previewPasscode) {
             bypassCountdown = (pin === CONFIG.previewPasscode);
@@ -523,13 +515,7 @@
             setTimeout(() => spawnFirework(bgCanvas.width * 0.28, bgCanvas.height * 0.35), 450);
             setTimeout(() => spawnFirework(bgCanvas.width * 0.72, bgCanvas.height * 0.32), 900);
             updateCounter();
-            // تشغيل/فك كتم الصوت تلقائياً بعد فتح الرمز إذا كان مسموحاً
-            postYtCommand("playVideo");
-            postYtCommand("unMute");
-            vinyl.classList.add("spinning");
-            if (useFallbackSynth && !synthPlaying) {
-              startFallbackSynth();
-            }
+
           } else {
             lockMsg.textContent = "الرمز غير صحيح";
             pinLines.classList.add("shake");
@@ -581,6 +567,13 @@
       if (!canViewAll) {
         afterCountdownEl.classList.remove("unlocked");
         lockedNotice.style.display = "block";
+        const ytFrame = document.getElementById("yt-frame");
+        if (ytFrame && ytFrame.src !== "about:blank") {
+          ytFrame.src = "about:blank";
+        }
+        if (!audio.paused) audio.pause();
+        if (synthPlaying) stopFallbackSynth();
+        vinyl.classList.remove("spinning");
       } else {
         lockedNotice.style.display = "none";
         afterCountdownEl.classList.add("unlocked");
@@ -588,6 +581,19 @@
           hasUnlockedOnce = true;
           drawHeartStars();
           spawnFirework();
+          const ytFrame = document.getElementById("yt-frame");
+          if (ytFrame && ytFrame.dataset.src && ytFrame.src === "about:blank") {
+            ytFrame.src = ytFrame.dataset.src;
+          }
+          vinyl.classList.add("spinning");
+          if (!useFallbackSynth && audio.paused) {
+            audio.play().catch(() => {
+              useFallbackSynth = true;
+              if (!synthPlaying) startFallbackSynth();
+            });
+          } else if (useFallbackSynth && !synthPlaying) {
+            startFallbackSynth();
+          }
         }
       }
     }
@@ -735,7 +741,12 @@
 
     function postYtCommand(func) {
       const ytFrame = document.getElementById("yt-frame");
-      if (ytFrame && ytFrame.contentWindow) {
+      if (!ytFrame) return;
+      if (func === "playVideo" && ytFrame.dataset.src && ytFrame.src === "about:blank") {
+        ytFrame.src = ytFrame.dataset.src;
+        return;
+      }
+      if (ytFrame.contentWindow) {
         ytFrame.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*");
       }
     }
