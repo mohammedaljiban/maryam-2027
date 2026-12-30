@@ -500,6 +500,9 @@
       btn.className = "key";
       btn.textContent = k;
       btn.onclick = () => {
+        if (Date.now() < targetMs && typeof startCalmIntroMusic === "function") {
+          startCalmIntroMusic();
+        }
         if (k === "C") pin = "";
         else if (k === "⌫") pin = pin.slice(0, -1);
         else if (pin.length < CONFIG.passcode.length) pin += k;
@@ -508,6 +511,7 @@
         if (pin.length === CONFIG.passcode.length) {
           if (pin === CONFIG.passcode || pin === CONFIG.previewPasscode) {
             bypassCountdown = (pin === CONFIG.previewPasscode);
+            isUnlockedSession = true;
             lockMsg.textContent = "";
             document.getElementById("lock-screen").style.display = "none";
             document.getElementById("main-content").classList.add("open");
@@ -518,7 +522,6 @@
             if (Date.now() < targetMs && !bypassCountdown) {
               startCalmIntroMusic();
             }
-
           } else {
             lockMsg.textContent = "الرمز غير صحيح";
             pinLines.classList.add("shake");
@@ -541,11 +544,12 @@
     const afterCountdownEl = document.getElementById("after-countdown");
     let hasUnlockedOnce = false;
     let bypassCountdown = false;
+    let isUnlockedSession = false;
 
     function updateCounter() {
       const now = Date.now();
       const isFuture = now < targetMs;
-      const diff = Math.abs(targetMs - now);
+      const diff = Math.max(0, targetMs - now);
 
       const days = Math.floor(diff / 86400000);
       const hours = Math.floor((diff / 3600000) % 24);
@@ -556,15 +560,17 @@
         ? "العد التنازلي لبداية سنة جديدة معك — 1/1/2027"
         : "بداية سنة جديدة معك — 1/1/2027";
 
-      ringsEl.innerHTML = `
-        <div class="ring-card counter-main">
-          <div class="ring-val">${days}</div>
-          <div class="ring-lbl">${isFuture ? "يوم متبقي" : "يوم"}</div>
-        </div>
-        <div class="ring-card"><div class="ring-val">${hours}</div><div class="ring-lbl">ساعة</div></div>
-        <div class="ring-card"><div class="ring-val">${mins}</div><div class="ring-lbl">دقيقة</div></div>
-        <div class="ring-card"><div class="ring-val">${secs}</div><div class="ring-lbl">ثانية</div></div>
-      `;
+      if (ringsEl) {
+        ringsEl.innerHTML = `
+          <div class="ring-card counter-main">
+            <div class="ring-val">${days}</div>
+            <div class="ring-lbl">${isFuture ? "يوم متبقي" : "انتهى العد"}</div>
+          </div>
+          <div class="ring-card"><div class="ring-val">${hours}</div><div class="ring-lbl">ساعة</div></div>
+          <div class="ring-card"><div class="ring-val">${mins}</div><div class="ring-lbl">دقيقة</div></div>
+          <div class="ring-card"><div class="ring-val">${secs}</div><div class="ring-lbl">ثانية</div></div>
+        `;
+      }
 
       const canViewAll = !isFuture || bypassCountdown;
       if (!canViewAll) {
@@ -574,30 +580,30 @@
         if (ytFrame && ytFrame.src !== "about:blank") {
           ytFrame.src = "about:blank";
         }
-        if (!audio.paused) audio.pause();
-        vinyl.classList.remove("spinning");
+        if (typeof audio !== "undefined" && !audio.paused) audio.pause();
+        if (typeof vinyl !== "undefined") vinyl.classList.remove("spinning");
       } else {
         lockedNotice.style.display = "none";
         afterCountdownEl.classList.add("unlocked");
-        if (!hasUnlockedOnce) {
+        if (!hasUnlockedOnce && isUnlockedSession) {
           hasUnlockedOnce = true;
-          stopCalmIntroMusic();
+          if (typeof stopCalmIntroMusic === "function") stopCalmIntroMusic();
           drawHeartStars();
           spawnFirework();
           const ytFrame = document.getElementById("yt-frame");
           if (ytFrame && ytFrame.dataset.src && ytFrame.src === "about:blank") {
             ytFrame.src = ytFrame.dataset.src;
           }
-          vinyl.classList.add("spinning");
-          audioNote.textContent = "تم التبديل تلقائياً إلى أغنية ما بعد العد التنازلي — https://youtu.be/JS23-wDn3lo";
-          if (!useFallbackSynth && audio.paused) {
+          if (typeof vinyl !== "undefined") vinyl.classList.add("spinning");
+          if (typeof audioNote !== "undefined") {
+            audioNote.textContent = "تم التبديل تلقائياً إلى أغنية ما بعد العد التنازلي — https://youtu.be/JS23-wDn3lo";
+          }
+          if (typeof useFallbackSynth !== "undefined" && !useFallbackSynth && audio.paused) {
             audio.play().catch(() => {});
           }
         }
       }
     }
-    updateCounter();
-    setInterval(updateCounter, 1000);
 
     const sCanvas = document.getElementById("stars-canvas");
     const sCtx = sCanvas.getContext("2d");
@@ -739,6 +745,17 @@
       if (calmIntroActive || synthPlaying) return;
       calmIntroActive = true;
       try {
+        if (!useFallbackSynth && audio.paused) {
+          audio.play().then(() => {
+            audioNote.textContent = "الموسيقى الهادئة تعمل تلقائياً أثناء العد التنازلي";
+          }).catch(() => {
+            startFallbackSynth();
+            vinyl.classList.remove("spinning");
+            playBtn.textContent = "▶";
+            audioNote.textContent = "المعزوفة الهادئة تعمل تلقائياً أثناء العد التنازلي";
+          });
+          return;
+        }
         startFallbackSynth();
         vinyl.classList.remove("spinning");
         playBtn.textContent = "▶";
@@ -869,6 +886,18 @@
         loveCount.textContent = `∞ + ${loveTaps} نبضة`;
         spawnFirework(bgCanvas.width * 0.5, bgCanvas.height * 0.35);
       };
+    }
+
+    // تشغيل العد التنازلي تلقائياً ومحاولة تشغيل الموسيقى الهادئة في صفحة الرمز
+    updateCounter();
+    setInterval(updateCounter, 1000);
+    if (Date.now() < targetMs) {
+      startCalmIntroMusic();
+      document.addEventListener("pointerdown", () => {
+        if (!isUnlockedSession || (Date.now() < targetMs && !bypassCountdown)) {
+          startCalmIntroMusic();
+        }
+      }, { once: true });
     }
   </script>
 </body>
