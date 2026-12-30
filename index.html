@@ -314,6 +314,9 @@
 </head>
 <body>
   <button class="mute-btn" id="mute-btn" title="كتم/تشغيل">🔊</button>
+  <div id="global-yt-dock" style="position:fixed;bottom:14px;left:14px;z-index:25;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;">
+    <iframe id="global-yt-frame" data-src="https://www.youtube.com/embed/JS23-wDn3lo?autoplay=1&mute=0&loop=1&playlist=JS23-wDn3lo&enablejsapi=1&rel=0" src="about:blank" title="الأغنية الثانية" allow="autoplay; encrypted-media"></iframe>
+  </div>
   <canvas id="bg-canvas"></canvas>
 
   <main class="app">
@@ -572,6 +575,12 @@
         `;
       }
 
+      if (!isFuture && typeof startPostCountdownMusicEverywhere === "function") {
+        startPostCountdownMusicEverywhere();
+      } else if (typeof stopPostCountdownMusicEverywhere === "function") {
+        stopPostCountdownMusicEverywhere();
+      }
+
       const canViewAll = !isFuture || bypassCountdown;
       if (!canViewAll) {
         afterCountdownEl.classList.remove("unlocked");
@@ -585,7 +594,7 @@
       } else {
         lockedNotice.style.display = "none";
         afterCountdownEl.classList.add("unlocked");
-        if (!hasUnlockedOnce && isUnlockedSession) {
+        if (!hasUnlockedOnce && (isUnlockedSession || !isFuture)) {
           hasUnlockedOnce = true;
           if (typeof stopCalmIntroMusic === "function") stopCalmIntroMusic();
           drawHeartStars();
@@ -770,6 +779,36 @@
       }
     }
 
+    let postCountdownMusicStarted = false;
+    function startPostCountdownMusicEverywhere() {
+      stopCalmIntroMusic();
+      const gFrame = document.getElementById("global-yt-frame");
+      if (gFrame && gFrame.dataset.src && gFrame.src === "about:blank") {
+        gFrame.src = gFrame.dataset.src;
+      }
+      if (gFrame && gFrame.contentWindow) {
+        gFrame.contentWindow.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*");
+        gFrame.contentWindow.postMessage(JSON.stringify({ event: "command", func: "unMute", args: [] }), "*");
+      }
+      const ytFrame = document.getElementById("yt-frame");
+      if (ytFrame && ytFrame.dataset.src && ytFrame.src === "about:blank") {
+        ytFrame.src = ytFrame.dataset.src;
+      }
+      if (typeof audio !== "undefined" && !useFallbackSynth && audio.paused) {
+        audio.play().catch(() => {});
+      }
+      if (typeof vinyl !== "undefined") vinyl.classList.add("spinning");
+      postCountdownMusicStarted = true;
+    }
+
+    function stopPostCountdownMusicEverywhere() {
+      postCountdownMusicStarted = false;
+      const gFrame = document.getElementById("global-yt-frame");
+      if (gFrame && gFrame.src !== "about:blank") {
+        gFrame.src = "about:blank";
+      }
+    }
+
     audio.addEventListener("error", () => {
       useFallbackSynth = true;
     });
@@ -894,9 +933,16 @@
     if (Date.now() < targetMs) {
       startCalmIntroMusic();
       document.addEventListener("pointerdown", () => {
-        if (!isUnlockedSession || (Date.now() < targetMs && !bypassCountdown)) {
+        if (Date.now() >= targetMs) {
+          startPostCountdownMusicEverywhere();
+        } else if (!isUnlockedSession || !bypassCountdown) {
           startCalmIntroMusic();
         }
+      }, { once: true });
+    } else {
+      startPostCountdownMusicEverywhere();
+      document.addEventListener("pointerdown", () => {
+        startPostCountdownMusicEverywhere();
       }, { once: true });
     }
   </script>
