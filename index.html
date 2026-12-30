@@ -365,7 +365,7 @@
             <input type="range" id="seek" min="0" max="100" value="0" />
             <span id="dur-time">0:26</span>
           </div>
-          <p class="audio-note" id="audio-note">يبدأ التشغيل تلقائياً بعد انتهاء العد التنازلي (أو بالرمز الثاني 8191) — https://youtu.be/JS23-wDn3lo</p>
+          <p class="audio-note" id="audio-note">المعزوفة الهادئة تعمل في البداية مع الرمز الأول، ثم تتحول تلقائياً إلى الأغنية بعد العد التنازلي — https://youtu.be/JS23-wDn3lo</p>
         </section>
 
         <section class="section">
@@ -515,6 +515,9 @@
             setTimeout(() => spawnFirework(bgCanvas.width * 0.28, bgCanvas.height * 0.35), 450);
             setTimeout(() => spawnFirework(bgCanvas.width * 0.72, bgCanvas.height * 0.32), 900);
             updateCounter();
+            if (Date.now() < targetMs && !bypassCountdown) {
+              startCalmIntroMusic();
+            }
 
           } else {
             lockMsg.textContent = "الرمز غير صحيح";
@@ -572,13 +575,13 @@
           ytFrame.src = "about:blank";
         }
         if (!audio.paused) audio.pause();
-        if (synthPlaying) stopFallbackSynth();
         vinyl.classList.remove("spinning");
       } else {
         lockedNotice.style.display = "none";
         afterCountdownEl.classList.add("unlocked");
         if (!hasUnlockedOnce) {
           hasUnlockedOnce = true;
+          stopCalmIntroMusic();
           drawHeartStars();
           spawnFirework();
           const ytFrame = document.getElementById("yt-frame");
@@ -586,13 +589,9 @@
             ytFrame.src = ytFrame.dataset.src;
           }
           vinyl.classList.add("spinning");
+          audioNote.textContent = "تم التبديل تلقائياً إلى أغنية ما بعد العد التنازلي — https://youtu.be/JS23-wDn3lo";
           if (!useFallbackSynth && audio.paused) {
-            audio.play().catch(() => {
-              useFallbackSynth = true;
-              if (!synthPlaying) startFallbackSynth();
-            });
-          } else if (useFallbackSynth && !synthPlaying) {
-            startFallbackSynth();
+            audio.play().catch(() => {});
           }
         }
       }
@@ -733,6 +732,25 @@
       clearInterval(synthTimer);
       playBtn.textContent = "▶";
       vinyl.classList.remove("spinning");
+    }
+
+    let calmIntroActive = false;
+    function startCalmIntroMusic() {
+      if (calmIntroActive || synthPlaying) return;
+      calmIntroActive = true;
+      try {
+        startFallbackSynth();
+        vinyl.classList.remove("spinning");
+        playBtn.textContent = "▶";
+        audioNote.textContent = "المعزوفة الهادئة تعمل تلقائياً أثناء العد التنازلي";
+      } catch (_) {}
+    }
+
+    function stopCalmIntroMusic() {
+      calmIntroActive = false;
+      if (synthPlaying) {
+        stopFallbackSynth();
+      }
     }
 
     audio.addEventListener("error", () => {
